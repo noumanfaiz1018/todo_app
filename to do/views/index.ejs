@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <div class="todo-container">
+
+        <h1>Todo App</h1>
+
+        <!-- Add Task Form -->
+        <form action="/add" method="POST">
+            <input
+                type="text"
+                name="title"
+                placeholder="Enter task title..."
+                required
+            >
+
+            <input
+                type="text"
+                name="description"
+                placeholder="Enter task description..."
+            >
+
+            <input
+                type="date"
+                name="date"
+                required
+            >
+
+            <button type="submit">+ Add Task</button>
+        </form>
+
+        <!-- Search Bar -->
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search your tasks..."
+            >
+        </div>
+
+        <!-- Display Tasks -->
+        <% todos.forEach(todo => { %>
+
+            <div class="task">
+
+                <h3><%= todo.title %></h3>
+
+                <p><%= todo.description %></p>
+
+                <p>📅 <%= todo.date %></p>
+
+                <button
+                    type="button"
+                    class="edit-btn"
+                    data-id="<%= todo._id %>"
+                    data-title="<%= todo.title %>"
+                    data-description="<%= todo.description %>"
+                    data-date="<%= todo.date %>"
+                >
+                    Edit
+                </button>
+
+                <button
+                    type="button"
+                    class="remove-btn"
+                    data-id="<%= todo._id %>"
+                >
+                    Remove
+                </button>
+
+            </div>
+
+        <% }) %>
+
+    </div>
+
+    <script>
+        // Edit Task
+        document.querySelectorAll(".edit-btn").forEach(button => {
+            button.addEventListener("click", async function() {
+
+                const id = this.dataset.id;
+
+                const title = prompt("Enter new title:", this.dataset.title);
+                if (title === null || title.trim() === "") return;
+
+                const description = prompt(
+                    "Enter new description:",
+                    this.dataset.description
+                );
+                if (description === null) return;
+
+                const date = prompt("Enter new date:", this.dataset.date);
+                if (date === null || date.trim() === "") return;
+
+                const response = await fetch("/update/" + id, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        title,
+                        description,
+                        date
+                    })
+                });
+
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    alert("Could not update task.");
+                }
+            });
+        });
+
+        // Remove Task
+        document.querySelectorAll(".remove-btn").forEach(button => {
+            button.addEventListener("click", async function() {
+
+                const id = this.dataset.id;
+
+                if (!confirm("Are you sure you want to remove this task?")) {
+                    return;
+                }
+
+                const response = await fetch("/remove/" + id, {
+                    method: "POST"
+                });
+
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    alert("Could not remove task.");
+                }
+            });
+        });
+
+        // Search Task by Title
+        const searchInput = document.getElementById("searchInput");
+
+        searchInput.addEventListener("input", function() {
+
+            const searchValue = this.value.toLowerCase();
+
+            const tasks = document.querySelectorAll(".task");
+
+            tasks.forEach(task => {
+
+                const title = task.querySelector("h3").textContent.toLowerCase();
+
+                task.style.display = title.includes(searchValue)
+                    ? "block"
+                    : "none";
+            });
+        });
+    </script>
+
+</body>
+</html>

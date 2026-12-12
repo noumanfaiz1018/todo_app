@@ -1,0 +1,158 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #eef3fb;
+    padding: 40px 20px;
+    color: #26344a;
+}
+
+.todo-container {
+    max-width: 650px;
+    margin: auto;
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(35, 55, 90, 0.09);
+}
+
+h1 {
+    text-align: center;
+    color: #1e3a5f;
+    margin-bottom: 25px;
+    font-size: 30px;
+}
+
+/* Add Task Form */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d5deeb;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+    transition: 0.3s;
+}
+
+input:focus {
+    border-color: #3478db;
+    box-shadow: 0 0 0 3px rgba(52, 120, 219, 0.12);
+}
+
+form button {
+    background: #2563c9;
+}
+
+/* Search Bar */
+.search-box {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 17px;
+}
+
+#searchInput {
+    padding-left: 42px;
+    background: #f8faff;
+}
+
+/* Buttons */
+button {
+    padding: 11px 17px;
+    border: none;
+    border-radius: 7px;
+    background: #3478db;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #245eaf;
+    transform: translateY(-1px);
+}
+
+/* Task Cards */
+.task {
+    background: #f8faff;
+    border: 1px solid #e1e9f5;
+    border-left: 4px solid #3478db;
+    padding: 18px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+.task:hover {
+    box-shadow: 0 5px 15px rgba(35, 55, 90, 0.08);
+    transform: translateY(-2px);
+}
+
+.task h3 {
+    color: #1e3a5f;
+    font-size: 19px;
+    margin-bottom: 9px;
+}
+
+.task p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+/* Edit and Remove */
+.task button {
+    margin-top: 8px;
+}
+
+.edit-btn {
+    background: #3478db;
+    margin-right: 6px;
+}
+
+.remove-btn {
+    background: #e05252;
+}
+
+.remove-btn:hover {
+    background: #c83232;
+}
+
+/* Mobile Responsive */
+@media (max-width: 480px) {
+    body {
+        padding: 20px 10px;
+    }
+
+    .todo-container {
+        padding: 20px 15px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+
+    .task {
+        padding: 15px;
+    }
+}
