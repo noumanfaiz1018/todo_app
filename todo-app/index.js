@@ -1,19 +1,23 @@
 
 const express = require("express");
 const mongoose = require("mongoose");
+const path = require("path");
 require("dotenv").config();
 
 const Task = require("./models/Task");
 
 const app = express();
 
+// View engine configuration
 app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
 
+// Middleware
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 // Static files
-app.use(express.static("public"));
+app.use(express.static(path.join(__dirname, "public")));
 
 // MongoDB connection
 let dbConnectionPromise;
@@ -47,7 +51,7 @@ app.get("/", async (req, res) => {
 
         res.render("index", { todos });
     } catch (error) {
-        console.log(error);
+        console.error("Home page error:", error);
         res.status(500).send("Error loading tasks");
     }
 });
@@ -65,7 +69,7 @@ app.post("/add", async (req, res) => {
 
         res.redirect("/");
     } catch (error) {
-        console.log(error);
+        console.error("Add task error:", error);
         res.status(500).send("Error adding task");
     }
 });
@@ -83,7 +87,7 @@ app.post("/update/:id", async (req, res) => {
 
         res.sendStatus(200);
     } catch (error) {
-        console.log(error);
+        console.error("Update task error:", error);
         res.sendStatus(500);
     }
 });
@@ -97,7 +101,7 @@ app.post("/remove/:id", async (req, res) => {
 
         res.sendStatus(200);
     } catch (error) {
-        console.log(error);
+        console.error("Remove task error:", error);
         res.sendStatus(500);
     }
 });
@@ -105,7 +109,7 @@ app.post("/remove/:id", async (req, res) => {
 // Export app for Vercel
 module.exports = app;
 
-// Run on local computer
+// Run locally
 if (require.main === module) {
     app.listen(3000, () => {
         console.log("Server running on port 3000");
