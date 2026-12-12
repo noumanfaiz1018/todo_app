@@ -11,49 +11,103 @@ app.set("view engine", "ejs");
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+
+// Static files
 app.use(express.static("public"));
 
 // MongoDB connection
-mongoose.connect(process.env.MONGO_URI)
-    .then(() => console.log("MongoDB Connected"))
-    .catch(err => console.log(err));
+let dbConnectionPromise;
 
-// Display tasks
+async function connectDB() {
+    if (!process.env.MONGO_URI) {
+        throw new Error("MONGO_URI is missing");
+    }
+
+    if (mongoose.connection.readyState === 1) {
+        return;
+    }
+
+    if (!dbConnectionPromise) {
+        dbConnectionPromise = mongoose.connect(process.env.MONGO_URI)
+            .catch(error => {
+                dbConnectionPromise = null;
+                throw error;
+            });
+    }
+
+    await dbConnectionPromise;
+}
+
+// Home page
 app.get("/", async (req, res) => {
-    const todos = await Task.find();
-    res.render("index", { todos });
+    try {
+        await connectDB();
+
+        const todos = await Task.find();
+
+        res.render("index", { todos });
+    } catch (error) {
+        console.log(error);
+        res.status(500).send("Error loading tasks");
+    }
 });
 
 // Add task
 app.post("/add", async (req, res) => {
-    await Task.create({
-        title: req.body.title,
-        description: req.body.description,
-        date: req.body.date
-    });
+    try {
+        await connectDB();
 
-    res.redirect("/");
+        await Task.create({
+            title: req.body.title,
+            description: req.body.description,
+            date: req.body.date
+        });
+
+        res.redirect("/");
+    } catch (error) {
+        console.log(error);
+        res.status(500).send("Error adding task");
+    }
 });
 
 // Update task
 app.post("/update/:id", async (req, res) => {
-    await Task.findByIdAndUpdate(req.params.id, {
-        title: req.body.title,
-        description: req.body.description,
-        date: req.body.date
-    });
+    try {
+        await connectDB();
 
-    res.sendStatus(200);
+        await Task.findByIdAndUpdate(req.params.id, {
+            title: req.body.title,
+            description: req.body.description,
+            date: req.body.date
+        });
+
+        res.sendStatus(200);
+    } catch (error) {
+        console.log(error);
+        res.sendStatus(500);
+    }
 });
 
 // Remove task
 app.post("/remove/:id", async (req, res) => {
-    await Task.findByIdAndDelete(req.params.id);
+    try {
+        await connectDB();
 
-    res.sendStatus(200);
+        await Task.findByIdAndDelete(req.params.id);
+
+        res.sendStatus(200);
+    } catch (error) {
+        console.log(error);
+        res.sendStatus(500);
+    }
 });
 
-// Start server
-app.listen(3000, () => {
-    console.log("Server running on port 3000");
-});
+// Export app for Vercel
+module.exports = app;
+
+// Run on local computer
+if (require.main === module) {
+    app.listen(3000, () => {
+        console.log("Server running on port 3000");
+    });
+}
